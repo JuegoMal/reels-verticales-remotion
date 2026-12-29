@@ -1,8 +1,9 @@
 # reels-verticales
 
-Skill para [Claude Code](https://claude.com/claude-code) que ayuda a crear videos verticales de 15 segundos con [Remotion](https://www.remotion.dev): guion, voz, animación 3D y 2D, sonido, revisión y exportación.
+Skill para [Claude Code](https://claude.com/claude-code) que ayuda a crear videos verticales de 15 o 30 segundos con [Remotion](https://www.remotion.dev): guion, voz, animación 3D y 2D, sonido, revisión y exportación.
 
 - **Ojos:** Gemini ve y oye el video completo, en movimiento, y devuelve los problemas con el segundo exacto.
+- **Estilos:** catálogo de 10 para elegir: mezcla, solo 2D, solo 3D, caricatura, datos, tipografía y otros. Usa los colores de su marca o una paleta neutra.
 - **Sonido:** un solo comando para buscar, mezclar, crear y comprobar. Exige sonidos CC0 y escribe los créditos.
 - **Pausas:** espera su aprobación antes de gastar créditos de voz y antes de exportar.
 
@@ -26,7 +27,7 @@ cp -r reels-verticales-remotion/skills/reels-verticales ~/.claude/skills/
 
 ## Uso
 
-En Claude Code: «Hazme un reel de 15 segundos para mi servicio de…».
+En Claude Code: «Hazme un reel de 15 segundos para mi servicio de…, en caricatura». Si no indica un estilo, usa la mezcla; con «muéstrame 3 estilos» enseña un cuadro de cada uno.
 
 También se pueden usar los comandos sueltos, desde la raíz del proyecto de Remotion:
 

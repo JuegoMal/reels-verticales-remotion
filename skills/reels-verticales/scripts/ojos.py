@@ -10,7 +10,7 @@ import argparse, base64, json, os, pathlib, subprocess, sys, tempfile, time, url
 
 RAIZ = next((d for d in [pathlib.Path.cwd(), *pathlib.Path.cwd().parents] if (d / 'package.json').exists()), pathlib.Path.cwd())  # proyecto de Remotion
 p = argparse.ArgumentParser(); p.add_argument('video'); p.add_argument('--comparar'); p.add_argument('--guion'); p.add_argument('--pregunta', default='')
-p.add_argument('--fps', type=float, default=5); p.add_argument('--modelo', default='gemini-flash-latest'); p.add_argument('--salida'); p.add_argument('--contexto', default='una empresa')
+p.add_argument('--fps', type=float, default=5); p.add_argument('--modelo', default='gemini-flash-latest'); p.add_argument('--salida'); p.add_argument('--contexto', default='una empresa'); p.add_argument('--estilo', default='mezcla de 3D, 2D, foto y gráficos, nada infantil', help='estilo elegido del catálogo')
 a = p.parse_args()
 clave = os.environ.get('GEMINI_API_KEY') or sys.exit('Falta GEMINI_API_KEY en el entorno.')
 
@@ -35,7 +35,7 @@ esquema = {'type': 'OBJECT', 'properties': {
     'lo_mejor': T, 'comparacion': T}, 'required': ['que_se_entiende', 'voz_oida', 'textos_en_pantalla', 'linea_de_tiempo', 'problemas', 'enganche', 'que_falta', 'que_sobra', 'recomendaciones', 'lo_mejor']}
 pide = f"""Eres director de animación y sonido. Mira y ESCUCHA el video completo: es un anuncio vertical corto para TikTok de {a.contexto}.
 Puede ser un borrador de baja resolución a 10 cuadros por segundo: no critiques la nitidez ni la fluidez de los cuadros.
-Estilo buscado: mezcla de 3D, 2D, foto y gráficos, profesional y llamativo, poco texto, nada infantil; voz clara, música muy baja, pocos efectos y siempre bajo la voz.
+Estilo buscado: {a.estilo}, profesional y llamativo, poco texto; voz clara, música muy baja, pocos efectos y siempre bajo la voz.
 Describe solo lo que ves y oyes; no supongas. En «que_se_entiende» di qué entendería alguien que lo ve por primera vez. Transcribe la voz tal cual.
 En «problemas» pon solo fallos reales, con el segundo exacto: cámara brusca o que marea, objeto fuera de cuadro o tapado, saltos, textos que duran poco o se cruzan,
 imagen que no coincide con la palabra, efectos molestos o fuera de tiempo, música que tapa la voz, palabras cortadas. Si no hay, deja la lista vacía.
