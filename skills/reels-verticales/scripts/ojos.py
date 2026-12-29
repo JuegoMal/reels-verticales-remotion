@@ -30,13 +30,18 @@ esquema = {'type': 'OBJECT', 'properties': {
     'que_se_entiende': T, 'voz_oida': T, 'textos_en_pantalla': lista(['seg', 'texto'], seg=N, texto=T),
     'linea_de_tiempo': lista(['seg', 'imagen', 'sonido'], seg=N, imagen=T, sonido=T),
     'problemas': lista(['seg', 'gravedad', 'area', 'que_pasa', 'arreglo'], seg=N, gravedad={'type': 'STRING', 'enum': ['alta', 'media', 'baja']}, area={'type': 'STRING', 'enum': ['movimiento', 'camara', 'legibilidad', 'diseno', 'sincronia', 'voz', 'musica', 'efectos', 'mensaje']}, que_pasa=T, arreglo=T),
-    'lo_mejor': T, 'comparacion': T}, 'required': ['que_se_entiende', 'voz_oida', 'textos_en_pantalla', 'linea_de_tiempo', 'problemas', 'lo_mejor']}
-pide = f"""Eres director de animación y sonido. Mira y ESCUCHA el video completo: es un anuncio vertical de 15 s para TikTok de {a.contexto}.
+    'enganche': {'type': 'OBJECT', 'properties': {'nota_gancho': N, 'nota_diseno': N, 'nota_ritmo': N, 'nota_mensaje': N, 'seg_en_que_se_iria': N, 'por_que': T}, 'required': ['nota_gancho', 'nota_diseno', 'nota_ritmo', 'nota_mensaje', 'seg_en_que_se_iria', 'por_que']},
+    'que_falta': {'type': 'ARRAY', 'items': T}, 'que_sobra': {'type': 'ARRAY', 'items': T}, 'recomendaciones': lista(['prioridad', 'cambio', 'efecto'], prioridad=N, cambio=T, efecto=T),
+    'lo_mejor': T, 'comparacion': T}, 'required': ['que_se_entiende', 'voz_oida', 'textos_en_pantalla', 'linea_de_tiempo', 'problemas', 'enganche', 'que_falta', 'que_sobra', 'recomendaciones', 'lo_mejor']}
+pide = f"""Eres director de animación y sonido. Mira y ESCUCHA el video completo: es un anuncio vertical corto para TikTok de {a.contexto}.
 Puede ser un borrador de baja resolución a 10 cuadros por segundo: no critiques la nitidez ni la fluidez de los cuadros.
-Estilo buscado: 3D sobrio, casi realista y profesional, poco texto, nada infantil; voz clara, música muy baja, pocos efectos y siempre bajo la voz.
+Estilo buscado: mezcla de 3D, 2D, foto y gráficos, profesional y llamativo, poco texto, nada infantil; voz clara, música muy baja, pocos efectos y siempre bajo la voz.
 Describe solo lo que ves y oyes; no supongas. En «que_se_entiende» di qué entendería alguien que lo ve por primera vez. Transcribe la voz tal cual.
 En «problemas» pon solo fallos reales, con el segundo exacto: cámara brusca o que marea, objeto fuera de cuadro o tapado, saltos, textos que duran poco o se cruzan,
-imagen que no coincide con la palabra, efectos molestos o fuera de tiempo, música que tapa la voz, palabras cortadas. Si no hay, deja la lista vacía. Responde en español."""
+imagen que no coincide con la palabra, efectos molestos o fuera de tiempo, música que tapa la voz, palabras cortadas. Si no hay, deja la lista vacía.
+En «enganche» ponte en el lugar de alguien que desliza en TikTok y no conoce la marca: notas de 1 a 10 sin inflarlas (5 = anuncio corriente, 8 = me detendría a verlo, 10 = lo compartiría),
+el segundo en que se iría (-1 si lo vería completo) y por qué. Sé exigente y concreto en «que_falta» y «que_sobra». En «recomendaciones» da como mucho 5 cambios realizables, del más al menos importante.
+Responde en español."""
 partes = [parte(a.video)]
 if a.guion:
     h = json.loads((RAIZ / f'guiones/hojas-de-sonido/{a.guion}.json').read_text())
@@ -62,5 +67,7 @@ print('modelo:', r.get('modelVersion'), '· tokens:', r.get('usageMetadata', {})
 print('SE ENTIENDE:', d['que_se_entiende'], '\nVOZ:', d['voz_oida'], '\nTEXTOS:', ' | '.join(f"{x['seg']:.1f}s {x['texto']}" for x in d['textos_en_pantalla']))
 print('TIEMPO:'); [print(f"  {x['seg']:5.1f}s  {x['imagen']}  ♪ {x['sonido']}") for x in d['linea_de_tiempo']]
 print('PROBLEMAS:' if d['problemas'] else 'PROBLEMAS: ninguno'); [print(f"  {x['seg']:5.1f}s [{x['gravedad']}/{x['area']}] {x['que_pasa']} → {x['arreglo']}") for x in d['problemas']]
+g = d['enganche']; print(f"ENGANCHE: gancho {g['nota_gancho']} · diseño {g['nota_diseno']} · ritmo {g['nota_ritmo']} · mensaje {g['nota_mensaje']} · se iría en {g['seg_en_que_se_iria']} s: {g['por_que']}")
+print('FALTA:', ' | '.join(d['que_falta']) or 'nada', '\nSOBRA:', ' | '.join(d['que_sobra']) or 'nada'); print('RECOMIENDA:'); [print(f"  {x['prioridad']}. {x['cambio']} → {x['efecto']}") for x in sorted(d['recomendaciones'], key=lambda x: x['prioridad'])]
 print('LO MEJOR:', d['lo_mejor'])
 if a.comparar and d.get('comparacion'): print('COMPARACIÓN:', d['comparacion'])

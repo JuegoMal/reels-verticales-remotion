@@ -3,7 +3,7 @@
 
   (ejecutar desde el proyecto de Remotion)
 
-  sonido.py montar ID              coloca la toma de voz en los 15 s → public/audio/ID.wav y ID.json
+  sonido.py montar ID              coloca la toma de voz en la duración del video → public/audio/ID.wav y ID.json
   sonido.py mezclar ID             voz + música + efectos a -14 LUFS → public/audio/ID-mezcla.wav, y créditos
   sonido.py escuchar ID [VIDEO]    earshot: qué suena, cuándo y si coincide con los momentos de la hoja
   sonido.py buscar [opciones]      real-sfx sobre la biblioteca CC0: --says "dark heavy" --max-dur 1 --query metal
@@ -16,11 +16,13 @@ import array, json, math, os, pathlib, re, subprocess, sys, tempfile, wave
 
 R = next((d for d in [pathlib.Path.cwd(), *pathlib.Path.cwd().parents] if (d / 'package.json').exists()), pathlib.Path.cwd())  # proyecto de Remotion
 A = pathlib.Path(os.environ.get('REEL_AUDIO', R / 'public/audio')); SK = pathlib.Path.home() / '.claude/skills'
-BIB = pathlib.Path.home() / 'Music/ClaudeSoundLibrary'; SR, DUR = 44100, 15
+BIB = pathlib.Path.home() / 'Music/ClaudeSoundLibrary'; SR, DUR = 44100, 15  # DUR se ajusta con "duracion" de la hoja
 def corre(*c, **k): return subprocess.run([str(x) for x in c], check=True, **k)
 def hoja(i):
     f = R / f'guiones/hojas-de-sonido/{i}.json'
-    return json.loads(f.read_text()) if f.exists() else sys.exit(f'Falta la hoja {f}')
+    global DUR
+    if not f.exists(): sys.exit(f'Falta la hoja {f}')
+    h = json.loads(f.read_text()); DUR = h.get('duracion', 15); return h
 
 def montar(i):
     h = hoja(i); W = h['palabras']; tramos = h.get('tramos'); info = {'reel': i, 'voz': h.get('voz_nombre', 'sin especificar')}
@@ -47,7 +49,7 @@ def montar(i):
         for x, y in zip(P, P[1:]):
             if y[1] < x[2] - .02: sys.exit(f'Se pisan «{x[0]}» y «{y[0]}»: separe los tramos')
         with wave.open(str(A / f'{i}.wav'), 'w') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(out.tobytes())
-    if P[-1][2] > 14.85: sys.exit(f'La voz termina en {P[-1][2]:.2f} s; el máximo es 14,85')
+    if P[-1][2] > DUR - .15: sys.exit(f'La voz termina en {P[-1][2]:.2f} s; el máximo es {DUR - .15:.2f}')
     info['palabras'] = [{'texto': t, 'inicioMs': round(a * 1000), 'finMs': round(b * 1000)} for t, a, b in P]
     (A / f'{i}.json').write_text(json.dumps(info, ensure_ascii=False, indent=1))
     print('cuadro de cada palabra:', ' '.join(f'{t}@{round(a * 30)}' for t, a, _ in P))

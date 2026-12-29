@@ -22,6 +22,7 @@ Las skills completas (`add-sound`, `real-sfx`, `earshot`) se cargan solo si hace
 ```json
 {
  "carpeta": "mi-serie",
+ "duracion": 15,
  "voz_nombre": "Nombre de la voz · modelo",
  "voz": "public/audio/<id>-original.mp3",
  "palabras": [["¿Tu", 0, 0.16], ["equipo", 0.24, 0.48]],
@@ -33,4 +34,4 @@ Las skills completas (`add-sound`, `real-sfx`, `earshot`) se cargan solo si hace
 - `palabras`: texto, inicio y fin en segundos de la toma original, tal como los da ElevenLabs.
 - `tramos`: índice de la primera palabra y segundo en que debe empezar. Cortar solo entre frases: si `montar` avisa que cae en la voz, quitar ese tramo. `null` = todavía no hay toma; los tiempos son estimados y el video va sin sonido.
 - `efectos`: `sound` es el id de la biblioteca o una ruta del proyecto (con `origen` para los créditos). `align`: `peak`, `onset` o `start`. Opcionales: `src`, `length`, `fade_in`, `fade_out`, `st` (semitonos), `lp` (corta agudos), `sync: false` para ambientes.
-- La voz debe terminar antes de 14,85 s. Un correo tarda unos 3 s en decirse: reservar ese tiempo para el cierre.
+- `duracion`: 15 si no se pone. La voz debe terminar 0,15 s antes del final y la música durar lo mismo. Un correo tarda unos 3 s en decirse: reservar ese tiempo para el cierre.

@@ -39,7 +39,7 @@ python3 $K/sonido.py            # muestra la ayuda
 
 ## Límites
 
-- `sonido.py` está pensado para videos de 15 s a 30 cuadros por segundo.
+- `sonido.py` trabaja a 30 cuadros por segundo; la duración se pone en la hoja (15 s si no se indica).
 - Lo que dicen los ojos es la opinión de un modelo: confírmelo antes de cambiar el video.
 
 ## Licencia
